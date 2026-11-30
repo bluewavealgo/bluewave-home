@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BlueWave Algo</title>
+<script>
+/* Old links like bluewavealgo.in/#strategies go straight to the journal */
+(function(){var h=location.hash;if(h&&h.length>1){location.replace('https://journal.bluewavealgo.in/'+location.search+h);}})();
+</script>
+<meta name="description" content="BlueWave Algo: automated options strategies for Nifty, Bitcoin and Ethereum, the Strategy Journal with monthly backtest results, and tools for seafarers and marine engineers.">
+<meta name="theme-color" content="#140B2B">
+<link rel="canonical" href="https://bluewavealgo.in/">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="BlueWave Algo">
+<meta property="og:title" content="BlueWave Algo">
+<meta property="og:description" content="Strategy Journal, Marine TechSync and Sea Days Ledger, all in one place.">
+<meta property="og:url" content="https://bluewavealgo.in/">
+<meta property="og:image" content="https://bluewavealgo.in/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://bluewavealgo.in/og.png">
+<script>try{var t=localStorage.getItem('bw-theme');if(t!=='day'&&t!=='night')t=matchMedia('(prefers-color-scheme: light)').matches?'day':'night';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='night'}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,800;1,900&display=swap" rel="stylesheet">
+<style>
+:root{--f:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;--ease:cubic-bezier(.2,.75,.2,1);color-scheme:dark}
+html[data-theme="night"]{
+  --bg:radial-gradient(1100px 700px at 85% -5%,#4A1E7A 0%,#1E0F3D 48%,#120A26 100%);--bg-solid:#140B2B;
+  --card:linear-gradient(170deg,rgba(200,140,255,.12),rgba(160,100,255,.035));--card-hi:rgba(200,150,255,.16);
+  --line:rgba(220,170,255,.17);--line-hi:rgba(255,170,110,.55);--ink:#F6EEFF;--mute:#B7A3D6;--faint:#8A79AD;
+  --acc:#FF8A3D;--acc2:#E255C9;--acc-ink:#2A0E00;--glow:rgba(255,138,61,.45);--blue:#4FA3FF;
+  --shadow:0 18px 40px -24px rgba(0,0,0,.85);--chip:rgba(255,255,255,.06);
+}
+html[data-theme="day"]{
+  color-scheme:light;--bg:linear-gradient(180deg,#FBF6EF,#F4ECE1);--bg-solid:#F7F0E6;
+  --card:#FFFFFF;--card-hi:#FFF6EC;--line:rgba(60,40,20,.10);--line-hi:rgba(255,122,26,.55);
+  --ink:#1D1A17;--mute:#6F655B;--faint:#9C9186;--acc:#FF7A1A;--acc2:#7C5CFF;--acc-ink:#FFFFFF;--glow:rgba(255,122,26,.35);--blue:#1F6FE0;
+  --shadow:0 14px 34px -20px rgba(120,80,30,.38);--chip:#FFFFFF;
+}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:var(--f);background:var(--bg-solid);background-image:var(--bg);background-attachment:fixed;color:var(--ink);min-height:100vh;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:10px}
+
+/* soft floating orbs (night only) */
+.orb{position:fixed;border-radius:50%;filter:blur(70px);pointer-events:none;z-index:0;opacity:.0;transition:opacity .6s}
+html[data-theme="night"] .orb{opacity:.55}
+.orb.a{width:340px;height:340px;background:#2F8BFF;left:-120px;top:30%;animation:drift 18s ease-in-out infinite alternate}
+.orb.b{width:300px;height:300px;background:#E255C9;right:-100px;bottom:-60px;animation:drift 22s ease-in-out infinite alternate-reverse}
+@keyframes drift{to{transform:translate(60px,-40px) scale(1.12)}}
+
+.top{position:relative;z-index:2;display:flex;justify-content:flex-end;padding:calc(16px + env(safe-area-inset-top)) 20px 0}
+.theme{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--chip);cursor:pointer;font-size:18px;display:grid;place-items:center;transition:transform .4s var(--ease),border-color .3s}
+.theme:hover{transform:rotate(25deg) scale(1.06);border-color:var(--line-hi)}
+html[data-theme="night"] .theme{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+
+main{position:relative;z-index:1;flex:1;width:100%;max-width:1080px;margin:0 auto;padding:8px 20px 40px}
+
+/* hero */
+.hero{text-align:center;padding:26px 0 34px}
+.logo{width:108px;height:108px;border-radius:28px;filter:drop-shadow(0 0 26px rgba(47,139,255,.55));animation:pop .9s var(--ease) both, float 6s ease-in-out 1s infinite}
+@keyframes pop{from{opacity:0;transform:scale(.6) rotate(-20deg)}to{opacity:1;transform:none}}
+@keyframes float{50%{transform:translateY(-8px)}}
+.wm{margin:18px 0 6px;font-size:clamp(38px,7vw,60px);font-weight:900;letter-spacing:-.03em;line-height:1;animation:up .8s var(--ease) .15s both}
+.wm .b{color:var(--ink)}.wm .a{color:var(--blue);font-style:italic;margin-left:.12em}
+.tag{margin:0 auto;max-width:560px;color:var(--mute);font-size:clamp(15px,2.2vw,18px);line-height:1.55;animation:up .8s var(--ease) .28s both}
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+/* app cards */
+.apps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;perspective:1200px}
+.app{position:relative;display:flex;flex-direction:column;gap:12px;padding:24px 22px 22px;border-radius:22px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);text-decoration:none;overflow:hidden;
+  transform-style:preserve-3d;transition:transform .45s var(--ease),border-color .3s,box-shadow .45s var(--ease),background .3s;animation:up .8s var(--ease) both}
+.app:nth-child(1){animation-delay:.38s}.app:nth-child(2){animation-delay:.48s}.app:nth-child(3){animation-delay:.58s}
+html[data-theme="night"] .app{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.app::before{content:"";position:absolute;inset:0;background:radial-gradient(400px 200px at var(--mx,50%) var(--my,0%),var(--glow),transparent 60%);opacity:0;transition:opacity .35s;pointer-events:none}
+.app:hover{transform:translateY(-8px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));border-color:var(--line-hi);box-shadow:0 28px 50px -24px rgba(0,0,0,.6),0 0 0 1px var(--line-hi)}
+.app:hover::before{opacity:.35}
+.app.live{border-color:var(--line-hi)}
+.ico{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;color:#fff;box-shadow:0 10px 22px -10px rgba(0,0,0,.6)}
+.ico svg{width:28px;height:28px}
+.i1{background:linear-gradient(140deg,#FF8A3D,#E255C9)}
+.i2{background:linear-gradient(140deg,#2F8BFF,#13C2C2)}
+.i3{background:linear-gradient(140deg,#7C5CFF,#2F8BFF)}
+.app h2{margin:4px 0 0;font-size:21px;font-weight:800;letter-spacing:-.01em}
+.app p{margin:0;color:var(--mute);font-size:14.5px;line-height:1.55;flex:1}
+.badge{position:absolute;top:20px;right:18px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:5px 10px;border-radius:999px;border:1px solid var(--line);color:var(--mute);background:var(--chip)}
+.badge.on{color:#0B2E14;background:#4ADE80;border-color:transparent}
+html[data-theme="day"] .badge.on{color:#fff;background:#15803D}
+.badge.on::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-right:6px;vertical-align:1px;animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.25}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 16px;border-radius:14px;font-weight:800;font-size:15px;text-decoration:none;margin-top:4px}
+.btn.go{color:var(--acc-ink);background:linear-gradient(100deg,#FF8A3D,#FF5E7E 55%,#E255C9);background-size:200% 100%;box-shadow:0 10px 24px -10px var(--glow);transition:background-position .5s var(--ease)}
+html[data-theme="day"] .btn.go{color:#fff}
+.app:hover .btn.go{background-position:100% 0}
+.btn.go .arr{transition:transform .3s var(--ease)}.app:hover .btn.go .arr{transform:translateX(4px)}
+.btn.soon{color:var(--faint);border:1px dashed var(--line);cursor:default}
+.app.soonc{cursor:default}
+
+/* socials */
+.social{margin:40px auto 0;text-align:center;animation:up .8s var(--ease) .7s both}
+.social h3{margin:0 0 14px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);font-weight:700}
+.links{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.s{display:inline-flex;align-items:center;gap:9px;padding:11px 16px 11px 12px;border-radius:999px;border:1px solid var(--line);background:var(--chip);text-decoration:none;font-weight:700;font-size:14px;transition:transform .35s var(--ease),border-color .3s,box-shadow .35s}
+html[data-theme="night"] .s{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.s:hover{transform:translateY(-4px) scale(1.03);border-color:var(--line-hi);box-shadow:0 12px 26px -14px var(--glow)}
+.s i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff}
+.s i svg{width:17px;height:17px}
+.tg i{background:#229ED9}.yt i{background:#FF0033}.ig i{background:radial-gradient(circle at 30% 110%,#FFD600,#FF7A00 25%,#FF0069 55%,#D300C5 80%,#7638FA)}.fb i{background:#0866FF}
+
+footer{position:relative;z-index:1;text-align:center;padding:26px 20px calc(26px + env(safe-area-inset-bottom));color:var(--faint);font-size:12.5px;line-height:1.6}
+footer p{margin:0 auto;max-width:720px}
+
+@media (max-width:860px){.apps{grid-template-columns:1fr;max-width:520px;margin:0 auto}.hero{padding:10px 0 26px}.logo{width:92px;height:92px}}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="orb a"></div><div class="orb b"></div>
+
+<div class="top"><button class="theme" id="theme" aria-label="Switch day / night">☾</button></div>
+
+<main>
+  <section class="hero">
+    <img class="logo" src="icon-192.png" alt="BlueWave Algo logo" width="108" height="108">
+    <h1 class="wm"><span class="b">BlueWave</span><span class="a">Algo</span></h1>
+    <p class="tag">Automated options strategies for Nifty, Bitcoin and Ethereum, plus smart tools built for life at sea.</p>
+  </section>
+
+  <section class="apps" aria-label="BlueWave apps">
+    <a class="app live" href="https://journal.bluewavealgo.in/">
+      <span class="badge on">Live</span>
+      <span class="ico i1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/><path d="M16 7h4v4"/></svg></span>
+      <h2>Strategy Journal</h2>
+      <p>Month-by-month backtest results for Nifty Current Rider, Nifty Typhoon Shield, BTC HurricaneX and ETH Polar Wave. Build your own mix and subscribe on Tradetron.</p>
+      <span class="btn go">Open Journal <span class="arr">→</span></span>
+    </a>
+
+    <div class="app soonc" aria-disabled="true">
+      <span class="badge">Coming soon</span>
+      <span class="ico i2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></span>
+      <h2>Marine TechSync</h2>
+      <p>An offline toolkit for marine engineers: machinery notes, alarm and safety matrix, engineer calculators and quick search that works mid-ocean.</p>
+      <span class="btn soon">Launching soon</span>
+    </div>
+
+    <div class="app soonc" aria-disabled="true">
+      <span class="badge">Coming soon</span>
+      <span class="ico i3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="M7 15.5c1.2-1.2 2.4-1.2 3.5 0s2.4 1.2 3.5 0 2.4-1.2 3.5 0"/></svg></span>
+      <h2>Sea Days Ledger</h2>
+      <p>Count your sea days and track NRI, RNOR or ROR status through the financial year. Made by a seafarer, for seafarers.</p>
+      <span class="btn soon">Launching soon</span>
+    </div>
+  </section>
+
+  <section class="social">
+    <h3>Follow BlueWave Algo</h3>
+    <div class="links">
+      <a class="s tg" href="https://t.me/bluewave_algo" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.5 4.2 2.9 11.4c-1.3.5-1.3 1.2-.2 1.6l4.8 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.4l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.7c.3-1.3-.5-1.9-1.5-1.5zM8.4 14.1l9.7-6.1c.5-.3.9-.1.5.2l-8.3 7.5-.3 3.4-1.6-5z"/></svg></i>Telegram</a>
+      <a class="s yt" href="https://www.youtube.com/@BlueWaveAlgo" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 6.2v11.6l9.3-5.8z"/></svg></i>YouTube</a>
+      <a class="s ig" href="https://www.instagram.com/bluewavealgo" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.6"/><circle cx="16.9" cy="7.1" r=".6" fill="currentColor"/></svg></i>Instagram</a>
+      <a class="s fb" href="https://www.facebook.com/profile.php?id=61595547090137" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.4 21v-7.5h2.5l.4-2.9h-2.9V8.8c0-.8.3-1.4 1.5-1.4h1.5V4.8c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.1H8v2.9h2.5V21h2.9z"/></svg></i>Facebook</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Strategy results shown on BlueWave Algo are Tradetron backtests, shared for learning. BlueWave Algo is not SEBI-registered, and past backtests don't guarantee future returns.</p>
+  <p>© 2026 BlueWave Algo</p>
+</footer>
+
+<script data-goatcounter="https://bluewavealgo.goatcounter.com/count" data-goatcounter-settings='{"path":"/home"}' async src="//gc.zgo.at/count.js"></script>
+<script>
+(function(){
+  var root=document.documentElement,btn=document.getElementById('theme');
+  function paint(){btn.textContent=root.dataset.theme==='day'?'☾':'☀';document.querySelector('meta[name=theme-color]').setAttribute('content',root.dataset.theme==='day'?'#F7F0E6':'#140B2B');}
+  paint();
+  btn.addEventListener('click',function(){
+    var n=root.dataset.theme==='day'?'night':'day';
+    var go=function(){root.dataset.theme=n;try{localStorage.setItem('bw-theme',n)}catch(e){}paint();};
+    if(document.startViewTransition)document.startViewTransition(go);else go();
+  });
+  /* gentle 3D tilt that follows the pointer */
+  if(matchMedia('(hover:hover)').matches){
+    document.querySelectorAll('.app').forEach(function(c){
+      c.addEventListener('pointermove',function(e){var r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+        c.style.setProperty('--mx',x*100+'%');c.style.setProperty('--my',y*100+'%');
+        c.style.setProperty('--ry',((x-.5)*8).toFixed(2)+'deg');c.style.setProperty('--rx',((.5-y)*8).toFixed(2)+'deg');});
+      c.addEventListener('pointerleave',function(){c.style.removeProperty('--rx');c.style.removeProperty('--ry');});
+    });
+  }
+})();
+</script>
+</body>
+</html>
