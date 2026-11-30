@@ -13,6 +13,9 @@
 <link rel="canonical" href="https://bluewavealgo.in/">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BlueWave"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta property="og:type" content="website"><meta property="og:site_name" content="BlueWave Algo">
 <meta property="og:title" content="BlueWave Algo">
 <meta property="og:description" content="Strategy Journal, Marine TechSync and Sea Days Ledger, all in one place.">
@@ -110,6 +113,20 @@ html[data-theme="night"] .s{-webkit-backdrop-filter:blur(10px);backdrop-filter:b
 footer{position:relative;z-index:1;text-align:center;padding:26px 20px calc(26px + env(safe-area-inset-bottom));color:var(--faint);font-size:12.5px;line-height:1.6}
 footer p{margin:0 auto;max-width:720px}
 
+.top{gap:10px;align-items:center}
+.inst{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px;border-radius:999px;border:0;cursor:pointer;font:800 14px var(--f);color:#fff;background:linear-gradient(100deg,#FF8A3D,#FF5E7E 55%,#E255C9);box-shadow:0 10px 24px -10px var(--glow);transition:transform .3s var(--ease)}
+.inst:hover{transform:translateY(-2px)}.inst svg{width:17px;height:17px}.inst[hidden]{display:none}
+.sheet{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:rgba(8,4,20,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:fade .25s ease}
+.sheet[hidden]{display:none}@keyframes fade{from{opacity:0}}
+.sbox{position:relative;width:100%;max-width:420px;padding:28px 24px 22px;border-radius:24px;background:var(--bg-solid);background-image:var(--bg);border:1px solid var(--line-hi);box-shadow:0 30px 60px -20px rgba(0,0,0,.7);text-align:center;animation:up .4s var(--ease)}
+.sbox img{border-radius:18px;filter:drop-shadow(0 0 18px rgba(47,139,255,.5))}.sbox h2{margin:10px 0 14px;font-size:21px}
+.sx{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer}
+.sbox ol{margin:0;padding:0;list-style:none;counter-reset:s;text-align:left}
+.sbox li{counter-increment:s;position:relative;padding:10px 0 10px 40px;border-top:1px solid var(--line);font-size:15px;line-height:1.45}
+.sbox li::before{content:counter(s);position:absolute;left:0;top:9px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff;background:linear-gradient(140deg,#FF8A3D,#E255C9)}
+.sbox .k{display:inline-block;padding:1px 8px;border-radius:7px;border:1px solid var(--line);background:var(--chip);font-weight:700;white-space:nowrap}
+.snote{margin:14px 0 0;color:var(--mute);font-size:13px}
+@media (max-width:480px){.inst{padding:0 13px;font-size:13px}}
 @media (max-width:860px){.apps{grid-template-columns:1fr;max-width:520px;margin:0 auto}.hero{padding:10px 0 26px}.logo{width:92px;height:92px}}
 @media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 </style>
@@ -117,7 +134,8 @@ footer p{margin:0 auto;max-width:720px}
 <body>
 <div class="orb a"></div><div class="orb b"></div>
 
-<div class="top"><button class="theme" id="theme" aria-label="Switch day / night">☾</button></div>
+<div class="top"><button class="inst" id="inst" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>Install app</button><button class="theme" id="theme" aria-label="Switch day / night">☾</button></div>
+<div class="sheet" id="sheet" hidden><div class="sbox" role="dialog" aria-modal="true" aria-labelledby="stitle"><button class="sx" id="sx" aria-label="Close">✕</button><img src="icon-192.png" alt="" width="64" height="64"><h2 id="stitle">Install BlueWave Algo</h2><div id="steps"></div><p class="snote">The app opens full screen and works offline.</p></div></div>
 
 <main>
   <section class="hero">
@@ -188,6 +206,34 @@ footer p{margin:0 auto;max-width:720px}
       c.addEventListener('pointerleave',function(){c.style.removeProperty('--rx');c.style.removeProperty('--ry');});
     });
   }
+})();
+
+/* ---------- install as an app ---------- */
+(function(){
+  if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
+  var btn=document.getElementById('inst'),sheet=document.getElementById('sheet'),steps=document.getElementById('steps'),deferred=null;
+  var standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  if(standalone)return;
+  var ua=navigator.userAgent,iOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var inApp=/Telegram|FBAN|FBAV|Instagram|WhatsApp/i.test(ua);
+  btn.hidden=false;
+  addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;});
+  addEventListener('appinstalled',function(){btn.hidden=true;sheet.hidden=true;});
+  function guide(){
+    var h;
+    if(inApp) h='<ol><li>Tap <span class="k">⋮</span> or <span class="k">…</span> at the top and choose <b>Open in browser</b></li><li>Then tap <b>Install app</b> again on bluewavealgo.in</li></ol>';
+    else if(iOS) h='<ol><li>Open <b>bluewavealgo.in</b> in <b>Safari</b></li><li>Tap <span class="k">Share □↑</span></li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b></li></ol>';
+    else if(/Android/i.test(ua)) h='<ol><li>Open <b>bluewavealgo.in</b> in <b>Chrome</b></li><li>Tap <span class="k">⋮</span> at the top right</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b></li></ol>';
+    else h='<ol><li>Open <b>bluewavealgo.in</b> in <b>Chrome</b> or <b>Edge</b></li><li>Click the <span class="k">Install ⊕</span> icon at the right end of the address bar<br><small>(or menu <span class="k">⋮</span> → <b>Cast, save and share</b> → <b>Install page as app</b>)</small></li><li>Click <b>Install</b></li></ol>';
+    steps.innerHTML=h;sheet.hidden=false;
+  }
+  btn.addEventListener('click',function(){
+    if(deferred){deferred.prompt();deferred.userChoice.then(function(r){if(r.outcome==='accepted')btn.hidden=true;deferred=null;});}
+    else guide();
+  });
+  document.getElementById('sx').addEventListener('click',function(){sheet.hidden=true;});
+  sheet.addEventListener('click',function(e){if(e.target===sheet)sheet.hidden=true;});
+  addEventListener('keydown',function(e){if(e.key==='Escape')sheet.hidden=true;});
 })();
 </script>
 </body>
