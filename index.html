@@ -61,7 +61,7 @@ main{position:relative;z-index:1;flex:1;width:100%;max-width:1080px;margin:0 aut
 
 /* hero */
 .hero{text-align:center;padding:26px 0 34px}
-.logo{width:108px;height:108px;border-radius:28px;filter:drop-shadow(0 0 26px rgba(47,139,255,.55));animation:pop .9s var(--ease) both, float 6s ease-in-out 1s infinite}
+.logo{width:128px;height:128px;border-radius:30px;filter:drop-shadow(0 14px 30px rgba(106,43,217,.55));animation:pop .9s var(--ease) both, float 6s ease-in-out 1s infinite}
 @keyframes pop{from{opacity:0;transform:scale(.6) rotate(-20deg)}to{opacity:1;transform:none}}
 @keyframes float{50%{transform:translateY(-8px)}}
 .wm{margin:18px 0 6px;font-size:clamp(38px,7vw,60px);font-weight:900;letter-spacing:-.03em;line-height:1;animation:up .8s var(--ease) .15s both}
@@ -127,7 +127,7 @@ footer p{margin:0 auto;max-width:720px}
 .sbox .k{display:inline-block;padding:1px 8px;border-radius:7px;border:1px solid var(--line);background:var(--chip);font-weight:700;white-space:nowrap}
 .snote{margin:14px 0 0;color:var(--mute);font-size:13px}
 @media (max-width:480px){.inst{padding:0 13px;font-size:13px}}
-@media (max-width:860px){.apps{grid-template-columns:1fr;max-width:520px;margin:0 auto}.hero{padding:10px 0 26px}.logo{width:92px;height:92px}}
+@media (max-width:860px){.apps{grid-template-columns:1fr;max-width:520px;margin:0 auto}.hero{padding:10px 0 26px}.logo{width:108px;height:108px}}
 @media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -139,7 +139,7 @@ footer p{margin:0 auto;max-width:720px}
 
 <main>
   <section class="hero">
-    <img class="logo" src="logo.png" alt="BlueWave Algo logo" width="108" height="108">
+    <img class="logo" src="icon-512.png?v=2" alt="BlueWave Algo logo" width="128" height="128">
     <h1 class="wm"><span class="b">BlueWave</span><span class="a">Algo</span></h1>
     <p class="tag">Automated options strategies for Nifty, Bitcoin and Ethereum, plus smart tools built for life at sea.</p>
   </section>
