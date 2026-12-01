@@ -1,7 +1,7 @@
 /* BlueWave Algo home – offline support */
-const CACHE = 'bw-home-v2';
-const CORE = ['/', '/index.html', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png',
-  '/icon-maskable-512.png', '/apple-touch-icon.png', '/favicon-32.png', '/logo.png'];
+const CACHE = 'bw-home-v3';
+const CORE = ['/', '/index.html', '/manifest.webmanifest?v=2', '/icon-192.png?v=2', '/icon-512.png?v=2',
+  '/icon-maskable-512.png?v=2', '/apple-touch-icon.png?v=2', '/favicon-32.png?v=2', '/logo.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
